@@ -1,0 +1,6 @@
+{
+  "name": "KabaddiCast VFX",
+  "description": "Real-time Kabaddi livestream broadcast VFX overlay and OBS WebSocket controller for Do or Die, Super Tackle, and Time Out.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
