@@ -7,14 +7,14 @@ jobs:
   export:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
       - name: Install project and offline export dependencies
         run: |
-          npm install --no-audit --no-fund
-          npm install --no-save --no-audit --no-fund vite-plugin-singlefile @fontsource/barlow-condensed @fontsource/plus-jakarta-sans @fontsource/jetbrains-mono
+          npm pkg set "devDependencies.esbuild=^0.28.0"
+          npm install --no-audit --no-fund --save-dev vite-plugin-singlefile@2.3.4 @fontsource/barlow-condensed @fontsource/plus-jakarta-sans @fontsource/jetbrains-mono
       - name: Create vMix-only entry point
         shell: bash
         run: |
@@ -87,7 +87,7 @@ jobs:
           test -s dist-vmix/vmix.html
           cp dist-vmix/vmix.html dist-vmix/KabaddiOverlay.html
           rm dist-vmix/vmix.html
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Kabaddi-vMix-Offline
           path: dist-vmix/KabaddiOverlay.html
