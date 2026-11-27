@@ -1,0 +1,94 @@
+name: Export standalone vMix overlay
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install project and offline export dependencies
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund vite-plugin-singlefile @fontsource/barlow-condensed @fontsource/plus-jakarta-sans @fontsource/jetbrains-mono
+      - name: Create vMix-only entry point
+        shell: bash
+        run: |
+          cat > vmix.html <<'HTML'
+          <!doctype html><html lang="en" class="overlay-mode"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kabaddi vMix Overlay</title><style>html,body,#root{width:100%;height:100%;margin:0;background:transparent!important;overflow:hidden}#root{position:relative}</style></head><body><div id="root"></div><script type="module" src="/src/vmix-entry.tsx"></script></body></html>
+          HTML
+          cat > src/vmix-entry.tsx <<'TSX'
+          import React, {useEffect, useRef, useState} from 'react';
+          import {createRoot} from 'react-dom/client';
+          import {VfxOverlay} from './components/VfxOverlay';
+          import type {ActiveVfxEvent, VfxTriggerType} from './types/kabaddi';
+          import '@fontsource/barlow-condensed/latin-600.css';
+          import '@fontsource/barlow-condensed/latin-700.css';
+          import '@fontsource/barlow-condensed/latin-800.css';
+          import '@fontsource/barlow-condensed/latin-900.css';
+          import '@fontsource/barlow-condensed/latin-700-italic.css';
+          import '@fontsource/barlow-condensed/latin-800-italic.css';
+          import '@fontsource/barlow-condensed/latin-900-italic.css';
+          import '@fontsource/plus-jakarta-sans/latin-400.css';
+          import '@fontsource/plus-jakarta-sans/latin-700.css';
+          import '@fontsource/jetbrains-mono/latin-700.css';
+          import './index.css';
+          const events = ['do_or_die','super_tackle','timeout'] as const;
+          function App(){
+            const [event,setEvent] = useState<ActiveVfxEvent|null>(null);
+            const timer = useRef<number|undefined>(undefined);
+            const serial = useRef(0);
+            useEffect(()=>{
+              function clear(){window.clearTimeout(timer.current);setEvent(null);}
+              function fire(type: VfxTriggerType){
+                window.clearTimeout(timer.current);
+                const now = Date.now();
+                setEvent({id: `${now}-${++serial.current}`,type,triggeredAt:now,durationSec:3});
+                timer.current = window.setTimeout(()=>setEvent(null),3000);
+              }
+              function command(){
+                const cmd=location.hash.slice(1);
+                if(cmd==='clear') clear();
+                else if(events.includes(cmd as VfxTriggerType)) fire(cmd as VfxTriggerType);
+                else return;
+                // Reset the fragment so sending the same command again triggers hashchange.
+                try {history.replaceState(null,'','#idle');} catch {location.replace('#idle');}
+              }
+              function keyboard(e:KeyboardEvent){
+                const keys:Record<string,VfxTriggerType>={F6:'do_or_die',F7:'super_tackle',F8:'timeout'};
+                if(e.repeat)return;
+                if(keys[e.key]){e.preventDefault();fire(keys[e.key]);}
+                if(e.key==='F9'){e.preventDefault();clear();}
+              }
+              window.addEventListener('hashchange',command);
+              window.addEventListener('keydown',keyboard);
+              command();
+              return ()=>{window.removeEventListener('hashchange',command);window.removeEventListener('keydown',keyboard);window.clearTimeout(timer.current);};
+            },[]);
+            return <div className="broadcast-stage" style={{position:'absolute',inset:0,containerType:'size',background:'transparent'}}><VfxOverlay activeEvent={event} position="bottom-center" scale={100}/></div>;
+          }
+          createRoot(document.getElementById('root')!).render(<App/>);
+          TSX
+          cat > vite.vmix.config.ts <<'CONFIG'
+          import {defineConfig} from 'vite';
+          import react from '@vitejs/plugin-react';
+          import tailwindcss from '@tailwindcss/vite';
+          import {viteSingleFile} from 'vite-plugin-singlefile';
+          import {resolve} from 'node:path';
+          export default defineConfig({plugins:[react(),tailwindcss(),viteSingleFile()],base:'./',build:{target:'chrome115',outDir:'dist-vmix',assetsInlineLimit:100000000,rollupOptions:{input:resolve('vmix.html'),output:{inlineDynamicImports:true}}}});
+          CONFIG
+      - name: Build self-contained HTML
+        run: |
+          npx vite build --config vite.vmix.config.ts
+          test -s dist-vmix/vmix.html
+          cp dist-vmix/vmix.html dist-vmix/KabaddiOverlay.html
+          rm dist-vmix/vmix.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kabaddi-vMix-Offline
+          path: dist-vmix/KabaddiOverlay.html
+          if-no-files-found: error
