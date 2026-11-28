@@ -26,6 +26,11 @@ const TRIGGER_LABELS: { type: VfxTriggerType; label: string }[] = [
   { type: 'do_or_die', label: 'Do or Die Raid' },
   { type: 'super_tackle', label: 'Super Tackle' },
   { type: 'timeout', label: 'Time Out' },
+  { type: 'last_5_min', label: 'Last 5 Minutes' },
+  { type: 'last_4_min', label: 'Last 4 Minutes' },
+  { type: 'last_3_min', label: 'Last 3 Minutes' },
+  { type: 'last_2_min', label: 'Last 2 Minutes' },
+  { type: 'last_1_min', label: 'Last 1 Minute' },
 ];
 
 export function ObsSettingsPanel({

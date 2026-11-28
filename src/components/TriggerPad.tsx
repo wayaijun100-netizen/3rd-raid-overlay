@@ -1,21 +1,23 @@
 import { Flame, PauseOctagon, ShieldCheck, Square } from 'lucide-react';
 import type { VfxTriggerType } from '../types/kabaddi';
 
+type PrimaryTriggerType = Extract<VfxTriggerType, 'do_or_die' | 'super_tackle' | 'timeout'>;
+
 interface TriggerPadProps {
-  type: VfxTriggerType;
+  type: PrimaryTriggerType;
   hotkey: string;
   isActive: boolean;
   durationSec: number;
   durationOptions: { label: string; value: number }[];
   remainingSec: number;
   obsBoundSummary?: string;
-  onTrigger: (type: VfxTriggerType) => void;
+  onTrigger: (type: PrimaryTriggerType) => void;
   onClear: () => void;
-  onDurationChange: (type: VfxTriggerType, duration: number) => void;
+  onDurationChange: (type: PrimaryTriggerType, duration: number) => void;
 }
 
 const PAD_META: Record<
-  VfxTriggerType,
+  PrimaryTriggerType,
   {
     title: string;
     subtitle: string;

@@ -154,6 +154,10 @@
   clip-path: polygon(14% 0%, 100% 0%, 86% 100%, 0% 100%);
 }
 
+.clip-corner-right {
+  clip-path: polygon(6.5% 0%, 100% 0%, 96.5% 100%, 0% 100%);
+}
+
 /* Scrolling diagonal hazard stripes for Do or Die outer tips */
 .hazard-stripes {
   background-image: repeating-linear-gradient(
@@ -483,6 +487,22 @@
   will-change: transform, opacity;
 }
 
+@keyframes vfx-slide-drain-left {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+.anim-drain-left {
+  animation-name: vfx-slide-drain-left;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-sheen,
   .hazard-stripes,
@@ -502,7 +522,8 @@
   .anim-timeout-bar-2,
   .anim-timeout-bar-3,
   .anim-timeout-bar-4,
-  .anim-timeout-radar {
+  .anim-timeout-radar,
+  .anim-drain-left {
     animation: none !important;
   }
 }

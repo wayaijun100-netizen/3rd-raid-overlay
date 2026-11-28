@@ -41,7 +41,21 @@ const DEFAULT_SETTINGS: OverlaySettings = {
     do_or_die: 3,
     super_tackle: 3,
     timeout: 3,
+    last_5_min: 3,
+    last_4_min: 3,
+    last_3_min: 3,
+    last_2_min: 3,
+    last_1_min: 3,
   },
+};
+
+const EMPTY_OBS_BINDING = {
+  broadcastCustomEvent: true,
+  switchScene: '',
+  toggleSourceScene: '',
+  toggleSourceId: null,
+  toggleSourceName: '',
+  autoHideSourceAfterTrigger: true,
 };
 
 const DEFAULT_OBS_CONFIG: ObsConfig = {
@@ -50,32 +64,30 @@ const DEFAULT_OBS_CONFIG: ObsConfig = {
   password: '',
   autoConnect: false,
   bindings: {
-    do_or_die: {
-      broadcastCustomEvent: true,
-      switchScene: '',
-      toggleSourceScene: '',
-      toggleSourceId: null,
-      toggleSourceName: '',
-      autoHideSourceAfterTrigger: true,
-    },
-    super_tackle: {
-      broadcastCustomEvent: true,
-      switchScene: '',
-      toggleSourceScene: '',
-      toggleSourceId: null,
-      toggleSourceName: '',
-      autoHideSourceAfterTrigger: true,
-    },
-    timeout: {
-      broadcastCustomEvent: true,
-      switchScene: '',
-      toggleSourceScene: '',
-      toggleSourceId: null,
-      toggleSourceName: '',
-      autoHideSourceAfterTrigger: true,
-    },
+    do_or_die: { ...EMPTY_OBS_BINDING },
+    super_tackle: { ...EMPTY_OBS_BINDING },
+    timeout: { ...EMPTY_OBS_BINDING },
+    last_5_min: { ...EMPTY_OBS_BINDING },
+    last_4_min: { ...EMPTY_OBS_BINDING },
+    last_3_min: { ...EMPTY_OBS_BINDING },
+    last_2_min: { ...EMPTY_OBS_BINDING },
+    last_1_min: { ...EMPTY_OBS_BINDING },
   },
 };
+
+const LAST_MINUTE_ADDON_ITEMS: {
+  type: VfxTriggerType;
+  minute: string;
+  label: string;
+  hotkey: string;
+  accent: string;
+}[] = [
+  { type: 'last_5_min', minute: '5', label: '5 Min', hotkey: '4', accent: 'border-amber-400/75 text-amber-300' },
+  { type: 'last_4_min', minute: '4', label: '4 Min', hotkey: '5', accent: 'border-amber-400/75 text-amber-300' },
+  { type: 'last_3_min', minute: '3', label: '3 Min', hotkey: '6', accent: 'border-orange-400/75 text-orange-300' },
+  { type: 'last_2_min', minute: '2', label: '2 Min', hotkey: '7', accent: 'border-orange-500/80 text-orange-300' },
+  { type: 'last_1_min', minute: '1', label: '1 Min', hotkey: '8', accent: 'border-red-500/80 text-red-300' },
+];
 
 const POSITION_OPTIONS: { value: OverlayPosition; label: string }[] = [
   { value: 'bottom-center', label: 'Lower Third' },
@@ -131,6 +143,11 @@ function loadStoredObsConfig(): ObsConfig {
         do_or_die: { ...DEFAULT_OBS_CONFIG.bindings.do_or_die, ...(parsed.bindings?.do_or_die ?? {}) },
         super_tackle: { ...DEFAULT_OBS_CONFIG.bindings.super_tackle, ...(parsed.bindings?.super_tackle ?? {}) },
         timeout: { ...DEFAULT_OBS_CONFIG.bindings.timeout, ...(parsed.bindings?.timeout ?? {}) },
+        last_5_min: { ...DEFAULT_OBS_CONFIG.bindings.last_5_min, ...(parsed.bindings?.last_5_min ?? {}) },
+        last_4_min: { ...DEFAULT_OBS_CONFIG.bindings.last_4_min, ...(parsed.bindings?.last_4_min ?? {}) },
+        last_3_min: { ...DEFAULT_OBS_CONFIG.bindings.last_3_min, ...(parsed.bindings?.last_3_min ?? {}) },
+        last_2_min: { ...DEFAULT_OBS_CONFIG.bindings.last_2_min, ...(parsed.bindings?.last_2_min ?? {}) },
+        last_1_min: { ...DEFAULT_OBS_CONFIG.bindings.last_1_min, ...(parsed.bindings?.last_1_min ?? {}) },
       },
     };
   } catch {
@@ -562,6 +579,21 @@ export default function App() {
       } else if (e.key === '3') {
         e.preventDefault();
         void handleTrigger('timeout');
+      } else if (e.key === '4') {
+        e.preventDefault();
+        void handleTrigger('last_5_min');
+      } else if (e.key === '5') {
+        e.preventDefault();
+        void handleTrigger('last_4_min');
+      } else if (e.key === '6') {
+        e.preventDefault();
+        void handleTrigger('last_3_min');
+      } else if (e.key === '7') {
+        e.preventDefault();
+        void handleTrigger('last_2_min');
+      } else if (e.key === '8') {
+        e.preventDefault();
+        void handleTrigger('last_1_min');
       } else if (e.key === 'Escape' || e.key === ' ') {
         e.preventDefault();
         void handleClear();
@@ -877,7 +909,7 @@ export default function App() {
                     Stream Controls
                   </h1>
                   <p className="text-xs text-slate-400">
-                    Click a pad or press keys 1, 2, 3 · Space to clear
+                    Keys 1–3 · Last Minutes 4–8 · Space to clear
                   </p>
                 </div>
 
@@ -952,6 +984,61 @@ export default function App() {
                     })
                   }
                 />
+              </div>
+
+              {/* Last 5 / 4 / 3 / 2 / 1 Minutes Add-On */}
+              <div className="rounded-xl border border-slate-800 bg-[#111622] p-3.5">
+                <div className="mb-2.5 flex items-center justify-between">
+                  <span className="font-display text-base font-bold tracking-wide text-slate-100">
+                    Last Minutes Add-On
+                  </span>
+                  <span className="text-xs text-slate-400">3s alert · Keys 4–8</span>
+                </div>
+
+                <div className="grid grid-cols-5 gap-2">
+                  {LAST_MINUTE_ADDON_ITEMS.map((item) => {
+                    const isItemActive = activeEvent?.type === item.type;
+                    const itemPct =
+                      isItemActive && settings.durations[item.type] > 0
+                        ? Math.max(
+                            0,
+                            Math.min(100, (remainingSec / settings.durations[item.type]) * 100)
+                          )
+                        : 0;
+                    return (
+                      <button
+                        key={item.type}
+                        type="button"
+                        onClick={() =>
+                          isItemActive ? void handleClear() : void handleTrigger(item.type)
+                        }
+                        className={`relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-lg border py-2.5 transition-all ${
+                          isItemActive
+                            ? `${item.accent} bg-[#181410] shadow-[0_0_16px_rgba(245,158,11,0.2)]`
+                            : 'border-slate-800 bg-[#090C12] text-slate-200 hover:border-slate-700 hover:bg-[#0D121C]'
+                        }`}
+                      >
+                        <span className="font-mono-tabular text-[10px] text-slate-500">
+                          {item.hotkey}
+                        </span>
+                        <span className="font-display text-2xl leading-none font-black italic">
+                          {item.minute}
+                        </span>
+                        <span className="mt-0.5 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+                          Min
+                        </span>
+                        {isItemActive && (
+                          <div className="absolute right-0 bottom-0 left-0 h-0.5 bg-slate-800">
+                            <div
+                              className="h-full bg-amber-400 transition-[width] duration-100 ease-linear"
+                              style={{ width: `${itemPct}%` }}
+                            />
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               {/* Clear Active Overlay Button */}

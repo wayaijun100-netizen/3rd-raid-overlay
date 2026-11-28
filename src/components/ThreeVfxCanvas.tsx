@@ -29,6 +29,11 @@ const PALETTES: Record<VfxTriggerType, { primary: number; bright: number }> = {
   do_or_die: { primary: 0xdc2626, bright: 0xfca5a5 },
   super_tackle: { primary: 0xfacc15, bright: 0x38bdf8 },
   timeout: { primary: 0x10b981, bright: 0x6ee7b7 },
+  last_5_min: { primary: 0xf59e0b, bright: 0xfde68a },
+  last_4_min: { primary: 0xf59e0b, bright: 0xfde68a },
+  last_3_min: { primary: 0xf97316, bright: 0xfed7aa },
+  last_2_min: { primary: 0xea580c, bright: 0xfdba74 },
+  last_1_min: { primary: 0xef4444, bright: 0xfef08a },
 };
 
 /**

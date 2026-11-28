@@ -11,7 +11,16 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
 
-const VALID_TRIGGERS = new Set<VfxTriggerType>(['do_or_die', 'super_tackle', 'timeout']);
+const VALID_TRIGGERS = new Set<VfxTriggerType>([
+  'do_or_die',
+  'super_tackle',
+  'timeout',
+  'last_5_min',
+  'last_4_min',
+  'last_3_min',
+  'last_2_min',
+  'last_1_min',
+]);
 
 let currentEvent: ActiveVfxEvent | null = null;
 let clearTimer: ReturnType<typeof setTimeout> | null = null;
@@ -24,6 +33,11 @@ let currentSettings: OverlaySettings = {
     do_or_die: 3,
     super_tackle: 3,
     timeout: 3,
+    last_5_min: 3,
+    last_4_min: 3,
+    last_3_min: 3,
+    last_2_min: 3,
+    last_1_min: 3,
   },
 };
 
@@ -148,7 +162,7 @@ async function startServer() {
       currentSettings.soundEnabled = body.soundEnabled;
     }
     if (body.durations) {
-      for (const key of ['do_or_die', 'super_tackle', 'timeout'] as const) {
+      for (const key of VALID_TRIGGERS) {
         const val = body.durations[key];
         if (typeof val === 'number' && Number.isFinite(val) && val >= 0 && val <= 300) {
           currentSettings.durations[key] = val;

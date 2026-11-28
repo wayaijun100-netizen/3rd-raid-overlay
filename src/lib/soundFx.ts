@@ -86,21 +86,44 @@ export function playTriggerSound(type: VfxTriggerType): void {
     return;
   }
 
-  triggerSubBoom(ctx, now, 120);
-  const tones = [880, 659.25];
-  tones.forEach((freq, idx) => {
+  if (type === 'timeout') {
+    triggerSubBoom(ctx, now, 120);
+    const tones = [880, 659.25];
+    tones.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.13);
+
+      gain.gain.setValueAtTime(0.001, now + idx * 0.13);
+      gain.gain.linearRampToValueAtTime(0.14, now + idx * 0.13 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.13 + 0.3);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.13);
+      osc.stop(now + idx * 0.13 + 0.32);
+    });
+    return;
+  }
+
+  // Last 5..1 Minute broadcast stinger (higher urgency for 2 & 1)
+  const isUrgent = type === 'last_2_min' || type === 'last_1_min';
+  triggerSubBoom(ctx, now, isUrgent ? 170 : 145);
+  const stinger = isUrgent ? [523.25, 659.25, 783.99] : [440, 554.37, 659.25];
+  stinger.forEach((freq, idx) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, now + idx * 0.13);
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now + idx * 0.055);
 
-    gain.gain.setValueAtTime(0.001, now + idx * 0.13);
-    gain.gain.linearRampToValueAtTime(0.14, now + idx * 0.13 + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.13 + 0.3);
+    gain.gain.setValueAtTime(0.001, now + idx * 0.055);
+    gain.gain.linearRampToValueAtTime(0.12, now + idx * 0.055 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.36);
 
     osc.connect(gain);
     gain.connect(ctx.destination);
-    osc.start(now + idx * 0.13);
-    osc.stop(now + idx * 0.13 + 0.32);
+    osc.start(now + idx * 0.055);
+    osc.stop(now + idx * 0.055 + 0.38);
   });
 }

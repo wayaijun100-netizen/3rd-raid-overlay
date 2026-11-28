@@ -1,7 +1,103 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
-import type { ActiveVfxEvent, OverlayPosition } from '../types/kabaddi';
+import type { ActiveVfxEvent, OverlayPosition, VfxTriggerType } from '../types/kabaddi';
 import { ThreeVfxCanvas } from './ThreeVfxCanvas';
+
+type LastMinuteKey = Extract<
+  VfxTriggerType,
+  'last_5_min' | 'last_4_min' | 'last_3_min' | 'last_2_min' | 'last_1_min'
+>;
+
+const LAST_MINUTE_META: Record<
+  LastMinuteKey,
+  {
+    numeral: string;
+    unit: string;
+    rimGradient: string;
+    bodyGradient: string;
+    accentColor: string;
+    accentGlow: string;
+    bracketClass: string;
+    barGradient: string;
+    laserGradient: string;
+  }
+> = {
+  last_5_min: {
+    numeral: '5',
+    unit: 'MINUTES',
+    rimGradient:
+      'linear-gradient(90deg, rgba(180,83,9,0.5) 0%, rgba(245,158,11,0.95) 28%, rgba(255,255,255,0.85) 50%, rgba(245,158,11,0.95) 72%, rgba(180,83,9,0.5) 100%)',
+    bodyGradient: 'linear-gradient(180deg, #1b1710 0%, #0b0a08 55%, #161108 100%)',
+    accentColor: '#fbbf24',
+    accentGlow: 'rgba(251, 191, 36, 0.45)',
+    bracketClass: 'bg-amber-400 shadow-[0_0_0.6cqw_rgba(251,191,36,0.6)]',
+    barGradient: 'from-amber-500 via-yellow-300 to-white',
+    laserGradient:
+      'linear-gradient(90deg, transparent 0%, #f59e0b 22%, #ffffff 50%, #f59e0b 78%, transparent 100%)',
+  },
+  last_4_min: {
+    numeral: '4',
+    unit: 'MINUTES',
+    rimGradient:
+      'linear-gradient(90deg, rgba(180,83,9,0.5) 0%, rgba(245,158,11,0.95) 28%, rgba(255,255,255,0.85) 50%, rgba(245,158,11,0.95) 72%, rgba(180,83,9,0.5) 100%)',
+    bodyGradient: 'linear-gradient(180deg, #1b1710 0%, #0b0a08 55%, #161108 100%)',
+    accentColor: '#fbbf24',
+    accentGlow: 'rgba(251, 191, 36, 0.45)',
+    bracketClass: 'bg-amber-400 shadow-[0_0_0.6cqw_rgba(251,191,36,0.6)]',
+    barGradient: 'from-amber-500 via-yellow-300 to-white',
+    laserGradient:
+      'linear-gradient(90deg, transparent 0%, #f59e0b 22%, #ffffff 50%, #f59e0b 78%, transparent 100%)',
+  },
+  last_3_min: {
+    numeral: '3',
+    unit: 'MINUTES',
+    rimGradient:
+      'linear-gradient(90deg, rgba(194,65,12,0.55) 0%, rgba(249,115,22,0.95) 28%, rgba(255,255,255,0.85) 50%, rgba(249,115,22,0.95) 72%, rgba(194,65,12,0.55) 100%)',
+    bodyGradient: 'linear-gradient(180deg, #1d140e 0%, #0c0907 55%, #180d07 100%)',
+    accentColor: '#fb923c',
+    accentGlow: 'rgba(251, 146, 60, 0.48)',
+    bracketClass: 'bg-orange-400 shadow-[0_0_0.6cqw_rgba(251,146,60,0.65)]',
+    barGradient: 'from-orange-500 via-amber-300 to-white',
+    laserGradient:
+      'linear-gradient(90deg, transparent 0%, #f97316 22%, #ffffff 50%, #f97316 78%, transparent 100%)',
+  },
+  last_2_min: {
+    numeral: '2',
+    unit: 'MINUTES',
+    rimGradient:
+      'linear-gradient(90deg, rgba(194,65,12,0.6) 0%, rgba(234,88,12,0.95) 28%, rgba(255,255,255,0.88) 50%, rgba(234,88,12,0.95) 72%, rgba(194,65,12,0.6) 100%)',
+    bodyGradient: 'linear-gradient(180deg, #1e110c 0%, #0d0706 55%, #190a07 100%)',
+    accentColor: '#fdba74',
+    accentGlow: 'rgba(249, 115, 22, 0.52)',
+    bracketClass: 'bg-orange-500 shadow-[0_0_0.6cqw_rgba(249,115,22,0.7)]',
+    barGradient: 'from-red-500 via-orange-400 to-white',
+    laserGradient:
+      'linear-gradient(90deg, transparent 0%, #ea580c 22%, #ffffff 50%, #ea580c 78%, transparent 100%)',
+  },
+  last_1_min: {
+    numeral: '1',
+    unit: 'MINUTE',
+    rimGradient:
+      'linear-gradient(90deg, rgba(185,28,28,0.6) 0%, rgba(239,68,68,0.96) 28%, rgba(254,240,138,0.9) 50%, rgba(239,68,68,0.96) 72%, rgba(185,28,28,0.6) 100%)',
+    bodyGradient: 'linear-gradient(180deg, #1d0c10 0%, #0b0608 55%, #17070b 100%)',
+    accentColor: '#f87171',
+    accentGlow: 'rgba(239, 68, 68, 0.55)',
+    bracketClass: 'bg-red-500 shadow-[0_0_0.7cqw_rgba(239,68,68,0.75)]',
+    barGradient: 'from-red-600 via-amber-300 to-white',
+    laserGradient:
+      'linear-gradient(90deg, transparent 0%, #ef4444 22%, #fef08a 50%, #ef4444 78%, transparent 100%)',
+  },
+};
+
+function isLastMinuteType(type: VfxTriggerType): type is LastMinuteKey {
+  return (
+    type === 'last_5_min' ||
+    type === 'last_4_min' ||
+    type === 'last_3_min' ||
+    type === 'last_2_min' ||
+    type === 'last_1_min'
+  );
+}
 
 interface VfxOverlayProps {
   activeEvent: ActiveVfxEvent | null;
@@ -53,7 +149,7 @@ export function VfxOverlay({ activeEvent, position, scale }: VfxOverlayProps) {
     };
 
     update();
-    const interval = setInterval(update, 100);
+    const interval = setInterval(update, 50);
     return () => clearInterval(interval);
   }, [activeEvent]);
 
@@ -64,6 +160,14 @@ export function VfxOverlay({ activeEvent, position, scale }: VfxOverlayProps) {
     activeEvent && activeEvent.durationSec > 0
       ? Math.max(0, Math.min(1, remainingSec / activeEvent.durationSec))
       : 1;
+
+  const isLastMinuteActive = Boolean(activeEvent && isLastMinuteType(activeEvent.type));
+  const mainEventKey = activeEvent && !isLastMinuteActive ? activeEvent.id : null;
+  const mainTriggerType =
+    activeEvent && !isLastMinuteActive ? activeEvent.type : 'do_or_die';
+  const addonEventKey = activeEvent && isLastMinuteActive ? activeEvent.id : null;
+  const addonTriggerType =
+    activeEvent && isLastMinuteActive ? activeEvent.type : 'last_5_min';
 
   return (
     <div
@@ -79,12 +183,9 @@ export function VfxOverlay({ activeEvent, position, scale }: VfxOverlayProps) {
         }}
       >
         <div className="relative w-full aspect-[960/320] flex items-center justify-center">
-          {/* Persistent Zero-Lag 3D Shockwave & Shard Engine */}
+          {/* Persistent Zero-Lag 3D Shockwave & Shard Engine for Primary Overlays */}
           <div className="pointer-events-none absolute -inset-x-[5%] -inset-y-[12%] z-10">
-            <ThreeVfxCanvas
-              eventKey={activeEvent?.id ?? null}
-              triggerType={activeEvent?.type ?? 'do_or_die'}
-            />
+            <ThreeVfxCanvas eventKey={mainEventKey} triggerType={mainTriggerType} />
           </div>
 
           <AnimatePresence>
@@ -255,14 +356,21 @@ export function VfxOverlay({ activeEvent, position, scale }: VfxOverlayProps) {
                           <div className="h-full w-[10cqw] bg-gradient-to-r from-transparent via-white/18 to-transparent animate-sheen" />
                         </div>
 
-                        {/* Precision Bottom Depletion Rail */}
-                        <div className="absolute right-[5%] bottom-0 left-[5%] h-[0.24cqw] bg-white/10">
+                        {/* Precision 60fps Bottom Depletion Rail */}
+                        <div className="absolute right-[5%] bottom-0 left-[5%] h-[0.3cqw] overflow-hidden bg-white/10">
                           <div
-                            className="h-full w-full origin-left bg-gradient-to-r from-red-600 via-red-400 to-white transition-transform duration-100 ease-linear"
-                            style={{
-                              transform: `scaleX(${activeEvent.durationSec > 0 ? progressRatio : 1})`,
-                            }}
-                          />
+                            key={activeEvent.id}
+                            className={`relative h-full w-full bg-gradient-to-r from-red-700 via-red-400 to-white ${
+                              activeEvent.durationSec > 0 ? 'anim-drain-left' : ''
+                            }`}
+                            style={
+                              activeEvent.durationSec > 0
+                                ? { animationDuration: `${activeEvent.durationSec}s` }
+                                : undefined
+                            }
+                          >
+                            <div className="absolute inset-y-0 right-0 w-[0.9cqw] bg-white shadow-[0_0_0.6cqw_#ffffff]" />
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -354,14 +462,21 @@ export function VfxOverlay({ activeEvent, position, scale }: VfxOverlayProps) {
                           <div className="h-full w-[11cqw] bg-gradient-to-r from-transparent via-sky-200/25 to-transparent animate-sheen" />
                         </div>
 
-                        {/* Bottom Depletion Rail */}
-                        <div className="absolute right-[4.5%] bottom-0 left-[1.5%] h-[0.34cqw] bg-blue-950/90">
+                        {/* 60fps Bottom Depletion Rail */}
+                        <div className="absolute right-[4.5%] bottom-0 left-[1.5%] h-[0.34cqw] overflow-hidden bg-blue-950/90">
                           <div
-                            className="h-full w-full origin-left bg-gradient-to-r from-sky-400 via-yellow-300 to-amber-400 transition-transform duration-100 ease-linear"
-                            style={{
-                              transform: `scaleX(${activeEvent.durationSec > 0 ? progressRatio : 1})`,
-                            }}
-                          />
+                            key={activeEvent.id}
+                            className={`relative h-full w-full bg-gradient-to-r from-sky-500 via-yellow-300 to-white ${
+                              activeEvent.durationSec > 0 ? 'anim-drain-left' : ''
+                            }`}
+                            style={
+                              activeEvent.durationSec > 0
+                                ? { animationDuration: `${activeEvent.durationSec}s` }
+                                : undefined
+                            }
+                          >
+                            <div className="absolute inset-y-0 right-0 w-[0.9cqw] bg-white shadow-[0_0_0.6cqw_#ffffff]" />
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -537,14 +652,21 @@ export function VfxOverlay({ activeEvent, position, scale }: VfxOverlayProps) {
                           <div className="h-full w-[10cqw] bg-gradient-to-r from-transparent via-emerald-200/18 to-transparent animate-sheen" />
                         </div>
 
-                        {/* Smooth Continuous Bottom Progress Rail */}
-                        <div className="absolute right-[5%] bottom-0 left-[5%] h-[0.26cqw] bg-white/10">
+                        {/* Smooth 60fps Continuous Bottom Progress Rail */}
+                        <div className="absolute right-[5%] bottom-0 left-[5%] h-[0.3cqw] overflow-hidden bg-white/10">
                           <div
-                            className="h-full w-full origin-left bg-gradient-to-r from-emerald-400 via-teal-300 to-white transition-transform duration-100 ease-linear"
-                            style={{
-                              transform: `scaleX(${activeEvent.durationSec > 0 ? progressRatio : 1})`,
-                            }}
-                          />
+                            key={activeEvent.id}
+                            className={`relative h-full w-full bg-gradient-to-r from-emerald-500 via-teal-300 to-white ${
+                              activeEvent.durationSec > 0 ? 'anim-drain-left' : ''
+                            }`}
+                            style={
+                              activeEvent.durationSec > 0
+                                ? { animationDuration: `${activeEvent.durationSec}s` }
+                                : undefined
+                            }
+                          >
+                            <div className="absolute inset-y-0 right-0 w-[0.9cqw] bg-white shadow-[0_0_0.6cqw_#ffffff]" />
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -561,6 +683,216 @@ export function VfxOverlay({ activeEvent, position, scale }: VfxOverlayProps) {
                 </div>
               </motion.div>
             )}
+          </AnimatePresence>
+        </div>
+      </div>
+
+      {/* =========================================================
+          DEDICATED BOTTOM-RIGHT ONLY: LAST 5 / 4 / 3 / 2 / 1 MINUTE(S)
+          ========================================================= */}
+      <div
+        className="absolute right-[3.2%] bottom-[5%] flex items-end justify-end"
+        style={{
+          width: '30cqw',
+          transform: `scale(${scale / 100})`,
+          transformOrigin: 'bottom right',
+        }}
+      >
+        <div className="relative w-full aspect-[540/160] flex items-center justify-end">
+          {/* Dedicated Persistent 3D VFX Engine Anchored in Bottom-Right */}
+          <div className="pointer-events-none absolute -inset-x-[8%] -inset-y-[22%] z-10">
+            <ThreeVfxCanvas eventKey={addonEventKey} triggerType={addonTriggerType} />
+          </div>
+
+          <AnimatePresence>
+            {activeEvent && isLastMinuteType(activeEvent.type) && (() => {
+              const meta = LAST_MINUTE_META[activeEvent.type];
+              return (
+                <motion.div
+                  key={activeEvent.id}
+                  initial={{ x: '115%', opacity: 0, skewX: -6 }}
+                  animate={{
+                    x: '0%',
+                    opacity: 1,
+                    skewX: 0,
+                    transition: { duration: 0.36, ease: [0.16, 1, 0.3, 1] },
+                  }}
+                  exit={{
+                    x: '115%',
+                    opacity: 0,
+                    skewX: 4,
+                    transition: { duration: 0.24, ease: [0.4, 0, 1, 1] },
+                  }}
+                  className="absolute inset-0 z-20 flex items-center justify-end"
+                  style={{ filter: 'drop-shadow(0 0.5cqw 1.4cqw rgba(0, 0, 0, 0.78))' }}
+                >
+                  <div className="relative w-full">
+                    {/* Outer Metallic Rim */}
+                    <div
+                      className="clip-corner-right p-[0.13cqw]"
+                      style={{ background: meta.rimGradient }}
+                    >
+                      {/* Sculpted Obsidian Corner Body */}
+                      <div
+                        className="clip-corner-right relative flex items-center justify-between gap-[1.2cqw] overflow-hidden py-[0.85cqw] pr-[1.8cqw] pl-[2.2cqw]"
+                        style={{
+                          background: meta.bodyGradient,
+                          boxShadow:
+                            'inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -2px 6px rgba(0,0,0,0.85)',
+                        }}
+                      >
+                        {/* Machined Broadcast Textures */}
+                        <div className="texture-carbon-weave pointer-events-none absolute inset-0 opacity-95" />
+                        <div className="texture-brushed-metal pointer-events-none absolute inset-0 opacity-85" />
+                        <div className="texture-scanlines pointer-events-none absolute inset-0 opacity-55" />
+
+                        {/* Left-Fading HUD Dot-Matrix */}
+                        <div
+                          className="texture-hud-dots pointer-events-none absolute inset-y-0 left-0 w-[38%]"
+                          style={{
+                            WebkitMaskImage:
+                              'linear-gradient(90deg, rgba(0,0,0,0.85) 0%, transparent 100%)',
+                            maskImage:
+                              'linear-gradient(90deg, rgba(0,0,0,0.85) 0%, transparent 100%)',
+                          }}
+                        />
+
+                        {/* Architectural Diagonal Glass Split */}
+                        <div
+                          className="pointer-events-none absolute inset-0"
+                          style={{
+                            background:
+                              'linear-gradient(122deg, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.015) 48%, transparent 48.5%)',
+                          }}
+                        />
+
+                        {/* 60fps Full-Plate Time-Reducing Sweep Curtain & Leading Laser Edge */}
+                        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                          <div
+                            key={activeEvent.id}
+                            className={`relative h-full w-full ${
+                              activeEvent.durationSec > 0 ? 'anim-drain-left' : ''
+                            }`}
+                            style={{
+                              background: `linear-gradient(90deg, transparent 25%, ${meta.accentGlow} 100%)`,
+                              opacity: 0.18,
+                              ...(activeEvent.durationSec > 0
+                                ? { animationDuration: `${activeEvent.durationSec}s` }
+                                : {}),
+                            }}
+                          >
+                            <div
+                              className="absolute inset-y-0 right-0 w-[0.22cqw] bg-white"
+                              style={{ boxShadow: `0 0 0.85cqw ${meta.accentColor}` }}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Left Glowing Energy Pillar */}
+                        <div className="pointer-events-none absolute inset-y-[14%] left-[1.15cqw] flex gap-[0.26cqw]">
+                          <div className={`h-full w-[0.38cqw] -skew-x-[16deg] ${meta.bracketClass}`} />
+                          <div className="h-full w-[0.14cqw] -skew-x-[16deg] bg-white/50" />
+                        </div>
+
+                        {/* Left Crisp Broadcast Numeral */}
+                        <motion.div
+                          initial={{ scale: 1.2, opacity: 0 }}
+                          animate={{
+                            scale: 1,
+                            opacity: 1,
+                            transition: { duration: 0.26, delay: 0.08, ease: [0.16, 1, 0.3, 1] },
+                          }}
+                          className="relative z-10 flex items-center justify-center pl-[0.55cqw]"
+                        >
+                          <span
+                            className="font-display relative text-[5.4cqw] leading-[0.82] font-black italic"
+                            style={{
+                              color: meta.accentColor,
+                              textShadow: '0 0.24cqw 0.45cqw rgba(0,0,0,0.98)',
+                            }}
+                          >
+                            {meta.numeral}
+                          </span>
+                        </motion.div>
+
+                        {/* Vertical Hairline Separator */}
+                        <div className="relative z-10 h-[3.8cqw] w-[0.12cqw] -skew-x-[16deg] bg-white/25" />
+
+                        {/* Right Stacked Text Lockup: LAST / MINUTE(S) */}
+                        <motion.div
+                          initial={{ x: '22%', opacity: 0 }}
+                          animate={{
+                            x: '0%',
+                            opacity: 1,
+                            transition: { duration: 0.28, delay: 0.12, ease: [0.16, 1, 0.3, 1] },
+                          }}
+                          className="relative z-10 flex flex-1 flex-col justify-center"
+                        >
+                          <span className="font-display text-[1.4cqw] leading-none font-bold tracking-[0.28em] text-white/90 uppercase">
+                            Last
+                          </span>
+                          <span
+                            className="font-display mt-[0.18cqw] text-[2.65cqw] leading-[0.86] font-black italic tracking-wide uppercase"
+                            style={{
+                              color: meta.accentColor,
+                              textShadow: '0 0.2cqw 0.45cqw rgba(0,0,0,0.95)',
+                            }}
+                          >
+                            {meta.unit}
+                          </span>
+                        </motion.div>
+
+                        {/* 5 Live Extinguishing Time-Reducing Chrono Ticks */}
+                        <div className="relative z-10 flex items-center gap-[0.26cqw] pr-[0.2cqw]">
+                          {Array.from({ length: 5 }).map((_, idx) => {
+                            const isLit =
+                              activeEvent.durationSec <= 0 || progressRatio > idx / 5;
+                            return (
+                              <div
+                                key={idx}
+                                className="h-[2.35cqw] w-[0.34cqw] transition-all duration-100"
+                                style={{
+                                  background: isLit
+                                    ? meta.accentColor
+                                    : 'rgba(255, 255, 255, 0.14)',
+                                  boxShadow: isLit
+                                    ? `0 0 0.55cqw ${meta.accentGlow}`
+                                    : 'none',
+                                  opacity: isLit ? 0.95 : 0.22,
+                                  transform: `skewX(-18deg) scaleY(${isLit ? 1 : 0.55})`,
+                                }}
+                              />
+                            );
+                          })}
+                        </div>
+
+                        {/* Subtle Metallic Sheen */}
+                        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                          <div className="h-full w-[7cqw] bg-gradient-to-r from-transparent via-white/18 to-transparent animate-sheen" />
+                        </div>
+
+                        {/* 60fps Bottom Depletion Rail with Glowing Leading Spark */}
+                        <div className="absolute right-[2%] bottom-0 left-[2%] h-[0.36cqw] overflow-hidden bg-white/10">
+                          <div
+                            key={activeEvent.id}
+                            className={`relative h-full w-full bg-gradient-to-r ${meta.barGradient} ${
+                              activeEvent.durationSec > 0 ? 'anim-drain-left' : ''
+                            }`}
+                            style={
+                              activeEvent.durationSec > 0
+                                ? { animationDuration: `${activeEvent.durationSec}s` }
+                                : undefined
+                            }
+                          >
+                            <div className="absolute inset-y-0 right-0 w-[0.9cqw] bg-white shadow-[0_0_0.6cqw_#ffffff]" />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })()}
           </AnimatePresence>
         </div>
       </div>

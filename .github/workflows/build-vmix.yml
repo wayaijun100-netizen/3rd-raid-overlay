@@ -37,7 +37,7 @@ jobs:
           import '@fontsource/plus-jakarta-sans/latin-700.css';
           import '@fontsource/jetbrains-mono/latin-700.css';
           import './index.css';
-          const events = ['do_or_die','super_tackle','timeout'] as const;
+          const events = ['do_or_die','super_tackle','timeout','last_5_min','last_4_min','last_3_min','last_2_min','last_1_min'] as const;
           function App(){
             const [event,setEvent] = useState<ActiveVfxEvent|null>(null);
             const timer = useRef<number|undefined>(undefined);
@@ -59,7 +59,7 @@ jobs:
                 try {history.replaceState(null,'','#idle');} catch {location.replace('#idle');}
               }
               function keyboard(e:KeyboardEvent){
-                const keys:Record<string,VfxTriggerType>={F6:'do_or_die',F7:'super_tackle',F8:'timeout'};
+                const keys:Record<string,VfxTriggerType>={F6:'do_or_die',F7:'super_tackle',F8:'timeout','4':'last_5_min','5':'last_4_min','6':'last_3_min','7':'last_2_min','8':'last_1_min'};
                 if(e.repeat)return;
                 if(keys[e.key]){e.preventDefault();fire(keys[e.key]);}
                 if(e.key==='F9'){e.preventDefault();clear();}
