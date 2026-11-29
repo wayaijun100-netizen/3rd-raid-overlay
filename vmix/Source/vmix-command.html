@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kabaddi vMix Command (DO NOT AIR)</title>
+<style>
+body{background:#101722;color:#e2e8f0;font:16px system-ui,sans-serif;padding:16px;margin:0} h1{font-size:19px;margin:0 0 8px} p{margin:5px 0} #status{color:#a7f3d0} .error{color:#fca5a5!important}
+</style>
+</head>
+<body>
+<h1>Kabaddi vMix Control</h1>
+<p>Control input only — keep off air.</p>
+<p id="status" role="status">Ready for shortcut.</p>
+<script>
+(function () {
+  'use strict';
+  var status = document.getElementById('status');
+  var params = new URLSearchParams(location.search);
+  var action = params.get('action');
+  if (!action) return;
+  // Return the current address to idle without loading a new document.
+  // Each subsequent BrowserNavigate can then target the same action again.
+  history.replaceState(null, '', location.pathname);
+  var allowed = ['do_or_die', 'super_tackle', 'timeout', 'last_5_min', 'last_4_min', 'last_3_min', 'last_2_min', 'last_1_min', 'clear'];
+  if (allowed.indexOf(action) < 0) {
+    status.textContent = 'Unknown command: ' + action;
+    status.className = 'error';
+    return;
+  }
+  var payload = action === 'clear' ? {} : {type: action};
+  var rawDuration = params.get('duration');
+  if (action !== 'clear' && rawDuration !== null) {
+    var duration = Number(rawDuration);
+    if (!rawDuration.trim() || !Number.isFinite(duration) || duration < 0 || duration > 300) {
+      status.textContent = 'Duration must be between 0 and 300 seconds.';
+      status.className = 'error';
+      return;
+    }
+    payload.durationSec = duration;
+  }
+  status.textContent = 'Sending ' + action + '...';
+  fetch(action === 'clear' ? '/api/clear' : '/api/trigger', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload),
+    cache: 'no-store',
+    keepalive: true
+  }).then(function (response) {
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return response.json();
+  }).then(function (data) {
+    if (!data.ok) throw new Error('Server did not acknowledge command');
+    status.textContent = 'Sent: ' + action + ' | ' + new Date().toLocaleTimeString();
+  }).catch(function (err) {
+    status.textContent = 'Command failed: ' + err.message;
+    status.className = 'error';
+  });
+}());
+</script>
+</body>
+</html>
