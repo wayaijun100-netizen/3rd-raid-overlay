@@ -82,11 +82,11 @@ const LAST_MINUTE_ADDON_ITEMS: {
   hotkey: string;
   accent: string;
 }[] = [
-  { type: 'last_5_min', minute: '5', label: '5 Min', hotkey: '4', accent: 'border-amber-400/75 text-amber-300' },
-  { type: 'last_4_min', minute: '4', label: '4 Min', hotkey: '5', accent: 'border-amber-400/75 text-amber-300' },
+  { type: 'last_5_min', minute: '5', label: '5 Min', hotkey: '4', accent: 'border-lime-400/75 text-lime-300' },
+  { type: 'last_4_min', minute: '4', label: '4 Min', hotkey: '5', accent: 'border-cyan-400/75 text-cyan-300' },
   { type: 'last_3_min', minute: '3', label: '3 Min', hotkey: '6', accent: 'border-orange-400/75 text-orange-300' },
-  { type: 'last_2_min', minute: '2', label: '2 Min', hotkey: '7', accent: 'border-orange-500/80 text-orange-300' },
-  { type: 'last_1_min', minute: '1', label: '1 Min', hotkey: '8', accent: 'border-red-500/80 text-red-300' },
+  { type: 'last_2_min', minute: '2', label: '2 Min', hotkey: '7', accent: 'border-rose-400/80 text-rose-300' },
+  { type: 'last_1_min', minute: '1', label: '1 Min', hotkey: '8', accent: 'border-red-500/80 text-red-400' },
 ];
 
 const POSITION_OPTIONS: { value: OverlayPosition; label: string }[] = [
@@ -182,6 +182,7 @@ export default function App() {
   const autoExpireTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sourceHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSeenEventIdRef = useRef<string | null>(null);
+  const doOrDieCycleRef = useRef<number>(0);
   const soundEnabledRef = useRef<boolean>(settings.soundEnabled);
   soundEnabledRef.current = settings.soundEnabled;
 
@@ -498,11 +499,13 @@ export default function App() {
       }
 
       const durationSec = settings.durations[type];
+      const colorIndex = type === 'do_or_die' ? doOrDieCycleRef.current++ : undefined;
       const event: ActiveVfxEvent = {
         id: `${type}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         type,
         triggeredAt: Date.now(),
         durationSec,
+        ...(colorIndex !== undefined ? { colorIndex } : {}),
       };
 
       // Instant local preview + SFX

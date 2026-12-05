@@ -158,6 +158,14 @@
   clip-path: polygon(6.5% 0%, 100% 0%, 96.5% 100%, 0% 100%);
 }
 
+.clip-genz-wing {
+  clip-path: polygon(3.5% 0%, 100% 0%, 100% 78%, 96.5% 100%, 0% 100%, 0% 22%);
+}
+
+.clip-genz-numeral {
+  clip-path: polygon(14% 0%, 100% 0%, 100% 82%, 86% 100%, 0% 100%, 0% 18%);
+}
+
 /* Scrolling diagonal hazard stripes for Do or Die outer tips */
 .hazard-stripes {
   background-image: repeating-linear-gradient(
@@ -503,6 +511,68 @@
   will-change: transform;
 }
 
+@keyframes vfx-genz-slot-down {
+  0% {
+    transform: translate3d(0, -110%, 0) scale(1.14);
+    opacity: 0;
+  }
+  70% {
+    transform: translate3d(0, 6%, 0) scale(0.98);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes vfx-genz-slot-up {
+  0% {
+    transform: translate3d(0, 110%, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes vfx-genz-offset-lock {
+  0% {
+    transform: translate3d(1.6cqw, 1.1cqw, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(0.42cqw, 0.42cqw, 0);
+    opacity: 1;
+  }
+}
+
+.anim-genz-slot-down {
+  animation: vfx-genz-slot-down 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+  will-change: transform, opacity;
+}
+
+.anim-genz-slot-up-1 {
+  animation: vfx-genz-slot-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  will-change: transform, opacity;
+}
+
+.anim-genz-slot-up-2 {
+  animation: vfx-genz-slot-up 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+  will-change: transform, opacity;
+}
+
+.anim-genz-slot-up-3 {
+  animation: vfx-genz-slot-up 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.19s both;
+  will-change: transform, opacity;
+}
+
+.anim-genz-offset-lock {
+  animation: vfx-genz-offset-lock 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-sheen,
   .hazard-stripes,
@@ -523,7 +593,12 @@
   .anim-timeout-bar-3,
   .anim-timeout-bar-4,
   .anim-timeout-radar,
-  .anim-drain-left {
+  .anim-drain-left,
+  .anim-genz-slot-down,
+  .anim-genz-slot-up-1,
+  .anim-genz-slot-up-2,
+  .anim-genz-slot-up-3,
+  .anim-genz-offset-lock {
     animation: none !important;
   }
 }

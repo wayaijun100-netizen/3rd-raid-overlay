@@ -24,6 +24,7 @@ const VALID_TRIGGERS = new Set<VfxTriggerType>([
 
 let currentEvent: ActiveVfxEvent | null = null;
 let clearTimer: ReturnType<typeof setTimeout> | null = null;
+let doOrDieCycle = 0;
 
 let currentSettings: OverlaySettings = {
   position: 'bottom-center',
@@ -107,6 +108,7 @@ async function startServer() {
       durationSec?: unknown;
       id?: unknown;
       triggeredAt?: unknown;
+      colorIndex?: unknown;
     };
 
     if (typeof body.type !== 'string' || !VALID_TRIGGERS.has(body.type as VfxTriggerType)) {
@@ -122,11 +124,22 @@ async function startServer() {
 
     clearActiveEvent(false);
 
+    let colorIndex: number | undefined;
+    if (triggerType === 'do_or_die') {
+      if (typeof body.colorIndex === 'number' && Number.isFinite(body.colorIndex)) {
+        colorIndex = Math.abs(Math.floor(body.colorIndex));
+        doOrDieCycle = colorIndex + 1;
+      } else {
+        colorIndex = doOrDieCycle++;
+      }
+    }
+
     const event: ActiveVfxEvent = {
       id: typeof body.id === 'string' && body.id.length > 0 ? body.id : `${triggerType}_${Date.now()}`,
       type: triggerType,
       triggeredAt: typeof body.triggeredAt === 'number' ? body.triggeredAt : Date.now(),
       durationSec: rawDuration,
+      ...(colorIndex !== undefined ? { colorIndex } : {}),
     };
 
     currentEvent = event;
