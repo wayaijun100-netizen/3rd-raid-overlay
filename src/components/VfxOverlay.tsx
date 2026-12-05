@@ -754,7 +754,7 @@ export function VfxOverlay({ activeEvent, position, scale }: VfxOverlayProps) {
           DEDICATED BOTTOM-RIGHT ONLY: LAST 5 / 4 / 3 / 2 / 1 MINUTE(S)
           ========================================================= */}
       <div
-        className="absolute right-[3.2%] bottom-[5%] flex items-end justify-end"
+        className="absolute right-[3.2%] bottom-[13%] flex items-end justify-end"
         style={{
           width: '30cqw',
           transform: `scale(${scale / 100})`,
